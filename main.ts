@@ -58,7 +58,16 @@ function validateEntry(text: string): void {
 const OUTPUT_FILE = "entry.txt";
 
 function outputDir(): string {
-  return process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  // An env var set to an empty string or only whitespace counts as
+  // unset (e.g. MAKEFUN_OUTPUT_DIR="" must not yield mkdirSync("")):
+  // fall through to the next candidate.
+  for (const name of ["MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"] as const) {
+    const value = process.env[name];
+    if (value !== undefined && value.trim().length > 0) {
+      return value;
+    }
+  }
+  return "/output";
 }
 
 function writeEntry(text: string): void {
